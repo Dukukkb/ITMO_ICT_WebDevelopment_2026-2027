@@ -5,7 +5,9 @@
   "fields": {
     "last_name": "Иванов",
     "first_name": "Иван",
-    "birth_date": "1990-05-12"
+    "birth_date": "1990-05-12",
+    "username": "owner_1",
+    "password": "!"
   }
 },
 {
@@ -14,7 +16,9 @@
   "fields": {
     "last_name": "Петрова",
     "first_name": "Анна",
-    "birth_date": "1993-09-23"
+    "birth_date": "1993-09-23",
+    "username": "owner_2",
+    "password": "!"
   }
 },
 {
@@ -23,7 +27,9 @@
   "fields": {
     "last_name": "Смирнов",
     "first_name": "Алексей",
-    "birth_date": "1991-02-14"
+    "birth_date": "1991-02-14",
+    "username": "owner_3",
+    "password": "!"
   }
 },
 {
@@ -32,7 +38,9 @@
   "fields": {
     "last_name": "Орлова",
     "first_name": "Мария",
-    "birth_date": "1995-04-20"
+    "birth_date": "1995-04-20",
+    "username": "owner_4",
+    "password": "!"
   }
 },
 {
@@ -41,7 +49,9 @@
   "fields": {
     "last_name": "Кузнецов",
     "first_name": "Дмитрий",
-    "birth_date": "1988-11-03"
+    "birth_date": "1988-11-03",
+    "username": "owner_5",
+    "password": "!"
   }
 },
 {
@@ -50,7 +60,9 @@
   "fields": {
     "last_name": "Соколова",
     "first_name": "Елена",
-    "birth_date": "1997-07-09"
+    "birth_date": "1997-07-09",
+    "username": "owner_6",
+    "password": "!"
   }
 },
 {

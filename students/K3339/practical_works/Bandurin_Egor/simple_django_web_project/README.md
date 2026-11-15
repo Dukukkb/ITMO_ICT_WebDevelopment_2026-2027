@@ -1,4 +1,4 @@
-# Практические работы 2.1 и 2.2
+# Практические работы 2.1, 2.2 и 2.3
 
 Бандурин Егор Сергеевич, K3339.
 
@@ -13,15 +13,16 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python manage.py migrate
-python manage.py loaddata practice_22
+python manage.py loaddata practice_23
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
 Адреса:
 
-- `http://127.0.0.1:8000/owners/`: список владельцев.
-- `http://127.0.0.1:8000/owners/add/`: добавление владельца.
+- `http://127.0.0.1:8000/owners/`: список пользователей.
+- `http://127.0.0.1:8000/owners/add/`: регистрация владельца.
+- `http://127.0.0.1:8000/login/`: вход пользователя или администратора.
 - `http://127.0.0.1:8000/cars/`: список автомобилей.
 - `http://127.0.0.1:8000/cars/add/`: добавление автомобиля.
 - `http://127.0.0.1:8000/cars/1/`: карточка автомобиля с историей владения.
@@ -109,9 +110,20 @@ python manage.py makemigrations --check --dry-run
 
 [Подробное описание практики 2.2 и снимки страниц](docs/practice-22.md).
 
+## Практика 2.3
+
+Владелец стал пользователем на основе `AbstractUser`. Добавлены паспорт, домашний адрес и национальность, регистрация с паролем, вход и выход. Дополнительные поля доступны в админке и карточке пользователя. Прежние данные и пароль локального администратора сохранены миграцией `0002_owner_user`.
+
+Набор `practice_23.json` содержит семь обычных пользователей и данные автомобилей. Пароли в наборах данных не пригодны для входа; суперпользователь создаётся командой `createsuperuser`. После входа под администратором можно открыть карточку Новикова Павла по `/owner/8/` и увидеть новые поля. Для проверки регистрации используется форма `/owners/add/`.
+
+Модель пользователя получается через `get_user_model()`, а ссылки на неё в других приложениях задаются через `settings.AUTH_USER_MODEL`. Внутри `project_first_app` существующие связи с моделью `Owner` продолжают использовать ту же таблицу.
+
+[Подробное описание практики 2.3 и снимки страниц](docs/practice-23.md).
+
 ## Источники
 
 - [Методичка практики 2.1](https://docs.google.com/document/d/1HAJibz51G8bY8tLZB7LFWUZxtnSznRUxwUhE4PsSqys/edit).
 - [Методичка практики 2.2](https://docs.google.com/document/d/1koLV9iGXJfL2yh88InKo4AVXxWqMIJOqmzT4XFYlWuU/edit).
+- [Методичка практики 2.3](https://docs.google.com/document/d/1kQ36RlRtxqpjtUtfr-WCWkuJ1SYvSG4220Ops2X0viw/edit).
 - [Совместимость версий Python и Django](https://docs.djangoproject.com/en/5.2/faq/install/).
 - [Модели Django](https://docs.djangoproject.com/en/5.2/topics/db/models/).

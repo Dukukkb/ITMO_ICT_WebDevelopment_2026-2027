@@ -1,13 +1,24 @@
 {% extends "base.html" %}
 {% block title %}{{ owner }} | Автомобили и владельцы{% endblock %}
 {% block content %}
-        <p class="back-link"><a href="{% url 'owner_list' %}">К списку владельцев</a></p>
+        <p class="back-link"><a href="{% url 'owner_list' %}">К списку пользователей</a></p>
         <h1>{{ owner }}</h1>
         <dl class="owner-data">
+            <div><dt>Логин</dt><dd>{{ owner.username }}</dd></div>
             <div><dt>Фамилия</dt><dd>{{ owner.last_name }}</dd></div>
             <div><dt>Имя</dt><dd>{{ owner.first_name }}</dd></div>
             <div><dt>Дата рождения</dt><dd>{{ owner.birth_date|date:"d.m.Y"|default:"Не указана" }}</dd></div>
         </dl>
+        {% if can_view_private %}
+        <section aria-labelledby="personal-title">
+            <h2 id="personal-title">Данные пользователя</h2>
+            <dl class="owner-data">
+                <div><dt>Номер паспорта</dt><dd class="number">{{ owner.passport_number|default:"Не указан" }}</dd></div>
+                <div><dt>Домашний адрес</dt><dd>{{ owner.home_address|default:"Не указан" }}</dd></div>
+                <div><dt>Национальность</dt><dd>{{ owner.nationality|default:"Не указана" }}</dd></div>
+            </dl>
+        </section>
+        {% endif %}
         <section aria-labelledby="cars-title">
             <h2 id="cars-title">История владения</h2>
             {% if owner.ownerships.all %}

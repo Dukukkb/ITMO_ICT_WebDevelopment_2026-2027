@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.messages.views import SuccessMessageMixin
 from django.http import Http404
 from django.shortcuts import redirect, render
@@ -20,12 +21,14 @@ def owner_create(request):
     form = OwnerForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         owner = form.save()
-        messages.success(request, "Владелец добавлен.")
+        if not request.user.is_authenticated:
+            login(request, owner)
+        messages.success(request, "Пользователь создан.")
         return redirect(owner)
     return render(request, "model_form.html", {
         "form": form,
-        "page_title": "Добавить владельца",
-        "submit_label": "Добавить владельца",
+        "page_title": "Регистрация владельца",
+        "submit_label": "Зарегистрироваться",
         "cancel_url": reverse_lazy("owner_list"),
     })
 
@@ -35,7 +38,8 @@ def owner_detail(request, owner_id):
         owner = Owner.objects.prefetch_related("licenses", "ownerships__car").get(pk=owner_id)
     except Owner.DoesNotExist:
         raise Http404("Владелец с таким номером не найден.") from None
-    return render(request, "owner.html", {"owner": owner})
+    can_view_private = request.user.is_authenticated and (request.user.pk == owner.pk or request.user.is_staff)
+    return render(request, "owner.html", {"owner": owner, "can_view_private": can_view_private})
 
 
 class CarListView(ListView):

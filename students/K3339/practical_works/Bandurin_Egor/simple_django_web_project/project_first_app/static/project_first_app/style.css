@@ -16,6 +16,9 @@ a:hover { color: var(--ink); }
 .site-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem max(1.25rem, calc((100vw - 1040px) / 2)); background: var(--paper); border-bottom: 1px solid var(--line); }
 .site-name { color: var(--ink); font-weight: 700; text-decoration: none; }
 nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.nav-form { margin: 0; }
+.link-button { padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.link-button:hover { color: var(--ink); }
 .skip-link { position: absolute; top: -100px; left: 1rem; padding: .5rem 1rem; background: var(--paper); z-index: 1; }
 .skip-link:focus { top: .5rem; }
 .page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
@@ -46,6 +49,9 @@ dl { margin: 0; }
 .license-data + .license-data { margin-top: 1rem; }
 dt { color: var(--muted); font-size: .9rem; }
 dd { margin: .2rem 0 0; font-weight: 600; }
+dd { overflow-wrap: anywhere; max-width: 40ch; }
+.helptext { margin-top: .4rem; color: var(--muted); font-size: .9rem; }
+.helptext ul { padding-left: 1.25rem; }
 .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); scrollbar-color: var(--muted) var(--background); }
 table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
 th, td { padding: .9rem 1rem; white-space: nowrap; }

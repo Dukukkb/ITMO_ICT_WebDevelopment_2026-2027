@@ -1,13 +1,21 @@
+from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import F, Q
 from django.urls import reverse
 
 
-class Owner(models.Model):
+class Owner(AbstractUser):
     last_name = models.CharField("Фамилия", max_length=30)
     first_name = models.CharField("Имя", max_length=30)
     birth_date = models.DateField("Дата рождения", null=True, blank=True)
+    passport_number = models.CharField(
+        "Номер паспорта", max_length=10, unique=True, null=True, blank=True,
+        validators=[RegexValidator(r"^[0-9]{10}$", "Введите серию и номер паспорта: 10 цифр без пробелов.")],
+    )
+    home_address = models.CharField("Домашний адрес", max_length=255, blank=True)
+    nationality = models.CharField("Национальность", max_length=50, blank=True)
     cars = models.ManyToManyField("Car", through="Ownership", related_name="owners")
 
     class Meta:
@@ -16,7 +24,10 @@ class Owner(models.Model):
         verbose_name_plural = "Владельцы"
 
     def __str__(self):
-        return f"{self.last_name} {self.first_name}"
+        return self.get_full_name() or self.username
+
+    def get_full_name(self):
+        return f"{self.last_name} {self.first_name}".strip()
 
     def get_absolute_url(self):
         return reverse("owner_detail", args=[self.pk])

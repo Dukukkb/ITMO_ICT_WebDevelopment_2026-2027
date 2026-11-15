@@ -8,11 +8,21 @@ from django.urls import reverse
 from .models import Car, DriverLicense, Owner, Ownership
 
 
+def registration_data(**changes):
+    data = {
+        "username": "maria", "last_name": "Орлова", "first_name": "Мария", "birth_date": "1995-04-20",
+        "passport_number": "0000000023", "home_address": "Учебная улица, дом 23", "nationality": "Русская",
+        "password1": "Practice23-H7q4z9", "password2": "Practice23-H7q4z9",
+    }
+    data.update(changes)
+    return data
+
+
 class Practice21Tests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.owner = Owner.objects.create(last_name="Иванов", first_name="Иван", birth_date="1990-05-12")
-        cls.other_owner = Owner.objects.create(last_name="Петрова", first_name="Анна")
+        cls.owner = Owner.objects.create(username="ivan", last_name="Иванов", first_name="Иван", birth_date="1990-05-12")
+        cls.other_owner = Owner.objects.create(username="anna", last_name="Петрова", first_name="Анна")
         cls.car = Car.objects.create(registration_number="А123АА178", brand="Toyota", model="Corolla")
         cls.history = Ownership.objects.create(
             owner=cls.owner, car=cls.car, start_date=date(2020, 1, 1), end_date=date(2022, 12, 31)
@@ -92,7 +102,7 @@ class DemoDataTests(TestCase):
 class Practice22Tests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.owner = Owner.objects.create(last_name="Смирнов", first_name="Алексей")
+        cls.owner = Owner.objects.create(username="alexey", last_name="Смирнов", first_name="Алексей")
         cls.car = Car.objects.create(registration_number="М111ММ178", brand="Lada", model="Vesta", color="Серый")
         cls.other_car = Car.objects.create(registration_number="Р222РР178", brand="Renault", model="Logan")
         cls.ownership = Ownership.objects.create(owner=cls.owner, car=cls.car, start_date="2025-01-01")
@@ -108,7 +118,7 @@ class Practice22Tests(TestCase):
         Car.objects.all().delete()
         Owner.objects.all().delete()
         for name, text, create in (
-            ("owner_list", "Владельцев пока нет", "owner_create"),
+            ("owner_list", "Пользователей пока нет", "owner_create"),
             ("car_list", "Автомобилей пока нет", "car_create"),
         ):
             with self.subTest(page=name):
@@ -117,17 +127,13 @@ class Practice22Tests(TestCase):
                 self.assertContains(response, reverse(create))
 
     def test_owner_creation_saves_and_redirects_to_details(self):
-        response = self.client.post(reverse("owner_create"), {
-            "last_name": "Орлова", "first_name": "Мария", "birth_date": "1995-04-20",
-        })
+        response = self.client.post(reverse("owner_create"), registration_data())
         owner = Owner.objects.get(last_name="Орлова")
         self.assertEqual(owner.birth_date, date(1995, 4, 20))
         self.assertRedirects(response, owner.get_absolute_url())
 
     def test_invalid_owner_does_not_save_and_preserves_input(self):
-        response = self.client.post(reverse("owner_create"), {
-            "last_name": "", "first_name": "Мария", "birth_date": "invalid",
-        })
+        response = self.client.post(reverse("owner_create"), registration_data(last_name="", birth_date="invalid"))
         self.assertEqual(Owner.objects.count(), 1)
         self.assertIn("last_name", response.context["form"].errors)
         self.assertIn("birth_date", response.context["form"].errors)
@@ -215,3 +221,126 @@ class Practice22DemoDataTests(TestCase):
                 self.assertEqual(self.client.get(obj.get_absolute_url()).status_code, 200)
         for ownership in Ownership.objects.all():
             ownership.full_clean()
+
+
+class Practice23Tests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = Owner.objects.create_user(
+            username="ivan", password="Existing23-A8p6v2", last_name="Иванов", first_name="Иван",
+            passport_number="0000000011", home_address="Учебная улица, дом 11", nationality="Русский",
+        )
+        cls.admin = Owner.objects.create_superuser(username="admin", password="Admin23-J8t4b2")
+
+    def test_owner_is_configured_user_model(self):
+        self.assertIs(get_user_model(), Owner)
+        self.assertTrue(self.owner.check_password("Existing23-A8p6v2"))
+
+    def test_registration_hashes_password_and_logs_in_new_user(self):
+        data = registration_data()
+        response = self.client.post(reverse("owner_create"), data)
+        owner = Owner.objects.get(username=data["username"])
+        self.assertRedirects(response, owner.get_absolute_url())
+        self.assertTrue(owner.check_password(data["password1"]))
+        self.assertNotEqual(owner.password, data["password1"])
+        self.assertEqual(self.client.session["_auth_user_id"], str(owner.pk))
+        for field in ("passport_number", "home_address", "nationality"):
+            self.assertEqual(getattr(owner, field), data[field])
+
+    def test_registration_requires_profile_fields(self):
+        for field in ("passport_number", "home_address", "nationality"):
+            with self.subTest(field=field):
+                response = self.client.post(reverse("owner_create"), registration_data(**{field: ""}))
+                self.assertIn(field, response.context["form"].errors)
+        self.assertEqual(Owner.objects.count(), 2)
+
+    def test_registration_rejects_invalid_passport_and_mismatched_passwords(self):
+        response = self.client.post(reverse("owner_create"), registration_data(passport_number="abc", password2="different"))
+        self.assertIn("passport_number", response.context["form"].errors)
+        self.assertIn("password2", response.context["form"].errors)
+        self.assertEqual(Owner.objects.count(), 2)
+
+    def test_registration_rejects_weak_password(self):
+        response = self.client.post(reverse("owner_create"), registration_data(password1="123", password2="123"))
+        self.assertIn("password2", response.context["form"].errors)
+        self.assertEqual(Owner.objects.count(), 2)
+
+    def test_registration_rejects_duplicate_username_and_passport(self):
+        for data, field in (
+            (registration_data(username="ivan"), "username"),
+            (registration_data(passport_number=self.owner.passport_number), "passport_number"),
+        ):
+            with self.subTest(field=field):
+                response = self.client.post(reverse("owner_create"), data)
+                self.assertIn(field, response.context["form"].errors)
+        self.assertEqual(Owner.objects.count(), 2)
+
+    def test_registration_cannot_grant_staff_or_superuser_access(self):
+        self.client.post(reverse("owner_create"), registration_data(is_staff="1", is_superuser="1"))
+        owner = Owner.objects.get(username="maria")
+        self.assertFalse(owner.is_staff)
+        self.assertFalse(owner.is_superuser)
+
+    def test_private_profile_fields_are_visible_to_owner_and_admin_only(self):
+        url = self.owner.get_absolute_url()
+        public_response = self.client.get(url)
+        self.assertNotContains(public_response, self.owner.passport_number)
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(url), self.owner.home_address)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(url), self.owner.passport_number)
+        stranger = Owner.objects.create_user(username="stranger", password="Stranger23-F6w2p8")
+        self.client.force_login(stranger)
+        response = self.client.get(url)
+        for value in (self.owner.passport_number, self.owner.home_address, self.owner.nationality):
+            self.assertNotContains(response, value)
+
+    def test_login_and_post_logout(self):
+        response = self.client.post(reverse("login"), {"username": "ivan", "password": "Existing23-A8p6v2"})
+        self.assertRedirects(response, reverse("owner_list"))
+        self.assertEqual(self.client.session["_auth_user_id"], str(self.owner.pk))
+        self.assertEqual(self.client.get(reverse("logout")).status_code, 405)
+        self.assertRedirects(self.client.post(reverse("logout")), reverse("owner_list"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_admin_shows_extended_fields_and_can_create_users(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("admin:project_first_app_owner_change", args=[self.owner.pk]))
+        for field in ("passport_number", "home_address", "nationality"):
+            self.assertContains(response, f'name="{field}"')
+        self.assertEqual(self.client.get(reverse("admin:project_first_app_owner_add")).status_code, 200)
+        response = self.client.post(reverse("admin:project_first_app_owner_add"), registration_data(_save="Сохранить"))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Owner.objects.get(username="maria").check_password("Practice23-H7q4z9"))
+        self.assertEqual(self.client.session["_auth_user_id"], str(self.admin.pk))
+
+    def test_admin_creating_user_on_site_keeps_own_session(self):
+        self.client.force_login(self.admin)
+        self.client.post(reverse("owner_create"), registration_data())
+        self.assertEqual(self.client.session["_auth_user_id"], str(self.admin.pk))
+
+    def test_user_list_displays_usernames(self):
+        response = self.client.get(reverse("owner_list"))
+        self.assertContains(response, "ivan")
+        self.assertContains(response, "admin")
+        self.assertNotContains(response, self.owner.passport_number)
+
+
+class Practice23DemoDataTests(TestCase):
+    fixtures = ["practice_23"]
+
+    def test_dataset_preserves_previous_data_and_has_registered_user(self):
+        self.assertEqual(Owner.objects.count(), 7)
+        self.assertEqual(Car.objects.count(), 7)
+        self.assertEqual(Ownership.objects.count(), 6)
+        self.assertEqual(DriverLicense.objects.count(), 2)
+        owner = Owner.objects.get(username="owner_demo")
+        self.assertEqual(owner.passport_number, "0000000023")
+        self.client.force_login(owner)
+        self.assertContains(self.client.get(owner.get_absolute_url()), owner.home_address)
+
+    def test_dataset_has_no_usable_passwords_or_staff_accounts(self):
+        self.assertFalse(Owner.objects.filter(is_staff=True).exists())
+        self.assertFalse(Owner.objects.filter(is_superuser=True).exists())
+        for owner in Owner.objects.all():
+            self.assertFalse(owner.has_usable_password())

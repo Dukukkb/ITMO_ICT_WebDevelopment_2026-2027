@@ -5,7 +5,9 @@
   "fields": {
     "last_name": "Иванов",
     "first_name": "Иван",
-    "birth_date": "1990-05-12"
+    "birth_date": "1990-05-12",
+    "username": "owner_1",
+    "password": "!"
   }
 },
 {
@@ -14,7 +16,9 @@
   "fields": {
     "last_name": "Петрова",
     "first_name": "Анна",
-    "birth_date": "1993-09-23"
+    "birth_date": "1993-09-23",
+    "username": "owner_2",
+    "password": "!"
   }
 },
 {
