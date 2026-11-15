@@ -1,18 +1,7 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ owner }} | Автомобили и владельцы</title>
-    <link rel="stylesheet" href="{% static 'project_first_app/style.css' %}">
-</head>
-<body>
-    <header class="site-header">
-        <a class="site-name" href="{% url 'owner_detail' owner.pk %}">Автомобили и владельцы</a>
-        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Управление записями</a>{% else %}<a href="{% url 'admin:login' %}">Вход администратора</a>{% endif %}
-    </header>
-    <main>
+{% extends "base.html" %}
+{% block title %}{{ owner }} | Автомобили и владельцы{% endblock %}
+{% block content %}
+        <p class="back-link"><a href="{% url 'owner_list' %}">К списку владельцев</a></p>
         <h1>{{ owner }}</h1>
         <dl class="owner-data">
             <div><dt>Фамилия</dt><dd>{{ owner.last_name }}</dd></div>
@@ -29,7 +18,7 @@
                     <tbody>
                     {% for ownership in owner.ownerships.all %}
                     <tr>
-                        <td>{{ ownership.car.brand }} {{ ownership.car.model }}</td>
+                        <td><a href="{{ ownership.car.get_absolute_url }}">{{ ownership.car.brand }} {{ ownership.car.model }}</a></td>
                         <td class="number">{{ ownership.car.registration_number }}</td>
                         <td>{{ ownership.car.color|default:"Не указан" }}</td>
                         <td><time datetime="{{ ownership.start_date|date:'Y-m-d' }}">{{ ownership.start_date|date:"d.m.Y" }}</time></td>
@@ -51,6 +40,4 @@
             </dl>
             {% empty %}<p>Водительские удостоверения пока не добавлены.</p>{% endfor %}
         </section>
-    </main>
-</body>
-</html>
+{% endblock %}

@@ -36,6 +36,9 @@ class Car(models.Model):
     def __str__(self):
         return f"{self.brand} {self.model} ({self.registration_number})"
 
+    def get_absolute_url(self):
+        return reverse("car_detail", args=[self.pk])
+
 
 class Ownership(models.Model):
     owner = models.ForeignKey(Owner, on_delete=models.CASCADE, related_name="ownerships", verbose_name="Владелец")
