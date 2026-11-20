@@ -90,7 +90,7 @@ laboratory_work_2/
   requirements.txt
 ```
 
-Практики 2.1, 2.2 и 2.3 находятся в `students/K3339/practical_works/Bandurin_Egor/simple_django_web_project`. Их этапы сохранены отдельными коммитами.
+Практики находятся в `students/K3339/practical_works/Bandurin_Egor`: отдельные проекты `practice_2_1`, `practice_2_2` и `practice_2_3`. В каждой папке есть README с запуском и перечнем страниц для защиты.
 
 ## Проверка
 

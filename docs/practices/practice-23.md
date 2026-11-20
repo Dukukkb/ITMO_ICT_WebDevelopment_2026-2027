@@ -2,6 +2,8 @@
 
 Бандурин Егор Сергеевич, K3339.
 
+Код находится в `students/K3339/practical_works/Bandurin_Egor/practice_2_3`. Это самостоятельная версия проекта после практики 2.3. Команды запуска выполняются из этой папки.
+
 ## Задание и реализация
 
 | Что требовалось | Что сделано |
@@ -33,6 +35,9 @@
 Через форму сайта зарегистрирован Новиков Павел с логином `owner_demo`. Набор `practice_23.json` содержит семь обычных пользователей и данные автомобилей. Все пароли в наборе помечены как непригодные для входа. Для работы с набором создаётся собственный суперпользователь, а новый аккаунт можно зарегистрировать через сайт.
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py loaddata practice_23
 python manage.py createsuperuser

@@ -4,6 +4,20 @@
 
 Продолжение проекта об автомобилях и владельцах. Цель работы: освоить связь многие ко многим через промежуточную модель, представления на основе функций и классов, а также обработку форм.
 
+## Запуск
+
+Команды выполняются из папки `students/K3339/practical_works/Bandurin_Egor/practice_2_2`. Это самостоятельная версия проекта после практики 2.2.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py loaddata practice_22
+python manage.py createsuperuser
+python manage.py runserver
+```
+
 ## Выполненные задания
 
 | Требование | Реализация |

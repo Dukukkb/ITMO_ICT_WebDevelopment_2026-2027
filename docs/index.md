@@ -9,3 +9,9 @@
 | [Практика 2.2](practices/practice-22.md) | Списки и формы, функциональные и классовые представления |
 | [Практика 2.3](practices/practice-23.md) | Расширение пользователя, регистрация, вход и выход |
 | [Лабораторная 2](lr2/report.md) | Вариант 2, доска домашних заданий |
+
+## Исходный код
+
+Практики находятся в `students/K3339/practical_works/Bandurin_Egor`: `practice_2_1`, `practice_2_2` и `practice_2_3`. Каждая папка содержит самостоятельный проект и README с командами запуска.
+
+Лабораторная 2 находится в `students/K3339/laboratory_works/Bandurin_Egor/laboratory_work_2`.

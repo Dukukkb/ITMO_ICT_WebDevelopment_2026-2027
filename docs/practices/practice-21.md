@@ -6,7 +6,7 @@
 
 ## Запуск
 
-Команды выполняются из папки `simple_django_web_project`.
+Команды выполняются из папки `students/K3339/practical_works/Bandurin_Egor/practice_2_1`. Это самостоятельная версия проекта после практики 2.1.
 
 ```bash
 python3 -m venv .venv
